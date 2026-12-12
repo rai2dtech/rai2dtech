@@ -80,7 +80,29 @@ async def run(job:Run):
             if code!=3 and not output:output=d['status'].get('description','Execution failed.')
             ai,notice=('','') if code==3 else await explain(client,job.language,source,diagnostic or output)
             return {'output':output,'exit_code':0 if code==3 else 1,'timed_out':code==5,'elapsed_ms':int((time.monotonic()-start)*1000),'ai_explanation':ai,'ai_notice':notice}
-        except (httpx.HTTPError,KeyError,TypeError,ValueError):raise HTTPException(502,'Cloud compiler request failed. Check Judge0 key, plan, language support and quota.')
+        except httpx.HTTPStatusError as exc:
+            status_code = exc.response.status_code
+            phase = 'submission' if exc.request.method == 'POST' else 'result lookup'
+            reasons = {
+                400: 'Judge0 rejected the request format.',
+                401: 'Judge0 rejected the API credentials. Check JUDGE0_KEY in Render.',
+                403: 'Judge0 access forbidden. Check the RapidAPI subscription, API host and key permissions.',
+                404: 'Judge0 endpoint or submission was not found.',
+                422: 'Judge0 rejected execution parameters. Check language and sandbox settings.',
+                429: 'Judge0 rate limit or quota reached. Check your existing plan.',
+            }
+            reason = reasons.get(status_code, 'Judge0 service unavailable.' if status_code >= 500 else 'Judge0 rejected the request.')
+            print(f'raiCODE Judge0 {phase}: HTTP {status_code}', flush=True)
+            raise HTTPException(502, f'Judge0 {phase}: HTTP {status_code}. {reason}') from None
+        except httpx.TimeoutException:
+            print('raiCODE Judge0 request timed out', flush=True)
+            raise HTTPException(504, 'Judge0 request timed out. Retry once later.') from None
+        except httpx.RequestError:
+            print('raiCODE Judge0 network request failed', flush=True)
+            raise HTTPException(502, 'Render could not reach the Judge0 service.') from None
+        except (KeyError, TypeError, ValueError):
+            print('raiCODE Judge0 unexpected response format', flush=True)
+            raise HTTPException(502, 'Judge0 returned an unexpected response format.') from None
 @app.post('/api/stop')
 async def stop():return {'stopped':False,'message':'Only local waiting stops; submitted cloud jobs finish independently.'}
 
