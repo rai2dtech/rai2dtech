@@ -337,6 +337,7 @@ async def ide():
     return HTMLResponse(IDE_HTML, headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'})
 
 # Search Console ownership verification for the user's /ide/ URL-prefix property.
+@app.get('/googleaff4fbb335cf0c75.html', response_class=PlainTextResponse)
 @app.get('/ide/googleaff4fbb335cf0c75.html', response_class=PlainTextResponse)
 async def google_verification():
     return PlainTextResponse('google-site-verification: googleaff4fbb335cf0c75.html')
