@@ -344,3 +344,7 @@ async def google_verification():
 @app.get('/ide/sitemap.xml')
 async def ide_sitemap():
     return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://rai2dtech.onrender.com/ide/</loc></url></urlset>', media_type='application/xml')
+
+@app.get('/robots.txt', response_class=PlainTextResponse)
+async def robots_txt():
+    return PlainTextResponse('User-agent: *\nAllow: /ide/\nDisallow: /api/\nSitemap: https://rai2dtech.onrender.com/ide/sitemap.xml\n', headers={'Cache-Control':'public, max-age=300'})
