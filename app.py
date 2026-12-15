@@ -86,7 +86,7 @@ async def guard(request:Request,call_next):
             return JSONResponse({'error':'Administrator sign-in required.'},401)
         if not request.state.admin and not login and request.method=='POST':
             origin=request.headers.get('origin')
-            if origin and origin!='https://rai2dtech.onrender.com':
+            if origin and origin not in ('https://rai2dtech.onrender.com', 'https://raicode-ai.onrender.com'):
                 return JSONResponse({'error':'Open the official raiCODE website to run code.'},403)
         if request.method=='POST':
             length=request.headers.get('content-length','')
@@ -325,7 +325,7 @@ async def run(job:Run, request:Request):
 async def stop():return {'stopped':False,'message':'Only local waiting stops; submitted cloud jobs finish independently.'}
 
 # CORS limits browser access; the app access code is the actual access control.
-app.add_middleware(CORSMiddleware, allow_origins=[os.getenv("FRONTEND_ORIGIN", "https://rai2dtech-raicode.hf.space").rstrip("/")], allow_methods=["GET","POST"], allow_headers=["Authorization","Content-Type","Accept"])
+app.add_middleware(CORSMiddleware, allow_origins=[os.getenv("FRONTEND_ORIGIN", "https://rai2dtech-raicode.hf.space").rstrip("/"), "https://raicode-ai.onrender.com"], allow_methods=["GET","POST"], allow_headers=["Authorization","Content-Type","Accept"])
 
 
 # raiCODE IDE is served on the same origin as its authenticated API.
